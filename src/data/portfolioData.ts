@@ -1,3 +1,5 @@
+import { assetUrl } from '../utils/assetUrl';
+
 export interface GalleryImage {
   url: string;
   fallbackUrl?: string;
@@ -75,7 +77,7 @@ export const PERSPECTIVES: Record<string, Perspective> = {
   },
 };
 
-export const PROJECTS: Project[] = [
+const RAW_PROJECTS: Project[] = [
   // ==========================================
   // FEATURED HEADLINER PROJECTS (重点置顶推荐项目)
   // 1. 灯火天地 (Dive in Light)
@@ -1267,6 +1269,17 @@ export const PROJECTS: Project[] = [
     perspectiveCategory: "curator",
   },
 ];
+
+export const PROJECTS: Project[] = RAW_PROJECTS.map((project) => ({
+  ...project,
+  heroImage: assetUrl(project.heroImage),
+  fallbackHeroImage: assetUrl(project.fallbackHeroImage),
+  gallery: project.gallery.map((item) => ({
+    ...item,
+    url: assetUrl(item.url),
+    fallbackUrl: assetUrl(item.fallbackUrl),
+  })),
+}));
 
 export interface PrincipleItem {
   number: string;

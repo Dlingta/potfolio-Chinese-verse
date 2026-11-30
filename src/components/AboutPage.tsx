@@ -1,11 +1,22 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { PageId } from './Navigation';
 import { EditorialTypewriter, Reveal } from './MotionPrimitives';
 import { CjkText } from './CjkText';
+import { assetUrl } from '../utils/assetUrl';
 
 interface AboutPageProps {
   onNavigate: (page: PageId) => void;
 }
+
+const ABOUT_SECTIONS = [
+  { id: 'about-statement', index: '01', label: '个人自述' },
+  { id: 'about-methodology', index: '02', label: '我会这样做' },
+  { id: 'about-timeline', index: '03', label: '履历与教育' },
+  { id: 'about-capabilities', index: '04', label: '核心能力' },
+] as const;
+
+type AboutSectionId = (typeof ABOUT_SECTIONS)[number]['id'];
 
 const METHODOLOGY_SLICES = [
   {
@@ -60,21 +71,90 @@ const CAPABILITY_MATRIX = [
 ];
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
+  const [activeSection, setActiveSection] = useState<AboutSectionId>('about-statement');
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollBottom = window.innerHeight + window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight - scrollBottom < 80) {
+        setActiveSection('about-capabilities');
+        return;
+      }
+
+      const threshold = 150;
+      let current: AboutSectionId = 'about-statement';
+      for (const sec of ABOUT_SECTIONS) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= threshold) {
+          current = sec.id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToSection = (id: AboutSectionId) => {
+    setActiveSection(id);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#E5E9EC] text-[#111315]">
-      {/* 顶部卷首元信息带 */}
-      <div className="px-6 sm:px-10 lg:px-12 py-4 border-b border-[rgba(17,19,21,0.14)] bg-[#E5E9EC] flex items-center justify-between">
-        <div className="inline-flex items-center gap-2.5 mono-label text-[#111315]">
-          <span className="w-2 h-2 bg-[#32F2EC] border border-[#111315]/30 inline-block shrink-0" />
-          <span>关于 // METHODOLOGY &amp; BACKGROUND</span>
+      {/* 顶部紧凑子导航栏（固定在 56px 主导航下方，1px 细线，零圆角） */}
+      <div className="sticky top-[56px] z-30 border-b border-[rgba(17,19,21,0.14)] bg-[#E5E9EC]/95 backdrop-blur-md">
+        <div className="px-4 sm:px-10 lg:px-12 h-[42px] flex items-center justify-between gap-4">
+          <div className="hidden md:inline-flex items-center gap-2 mono-label text-[10px] text-[#4A5056] shrink-0">
+            <span className="w-1.5 h-1.5 bg-[#32F2EC] border border-[#111315]/35 inline-block shrink-0" />
+            <span>关于 // ABOUT INDEX</span>
+          </div>
+
+          <nav
+            aria-label="关于页面目录导航"
+            className="flex items-center h-full overflow-x-auto no-scrollbar w-full md:w-auto md:justify-end"
+          >
+            <div className="flex items-center h-full divide-x divide-[rgba(17,19,21,0.12)] border-x border-[rgba(17,19,21,0.12)]">
+              {ABOUT_SECTIONS.map((sec) => {
+                const isActive = activeSection === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => scrollToSection(sec.id)}
+                    className={`h-full px-3 sm:px-4 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#32F2EC] text-[#111315] font-medium'
+                        : 'bg-transparent text-[#4A5056] hover:bg-[#FFFFFF] hover:text-[#111315]'
+                    }`}
+                  >
+                    <span className="font-mono text-[10px] tracking-[0.08em] opacity-80">
+                      {sec.index}
+                    </span>
+                    <span className="font-sans-sc text-[11.5px] tracking-[0.04em]">
+                      {sec.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
         </div>
-        <span className="mono-label text-[#4A5056] hidden sm:inline">
-          PROFILE · LI CHENSHU
-        </span>
       </div>
 
       {/* 1. 开篇自述 + 建筑感单色肖像（1px 网格分割，零圆角） */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 border-b border-[rgba(17,19,21,0.14)] monograph-grid-light">
+      <section
+        id="about-statement"
+        className="scroll-mt-[100px] grid grid-cols-1 lg:grid-cols-12 border-b border-[rgba(17,19,21,0.14)] monograph-grid-light"
+      >
         <Reveal className="lg:col-span-7 p-6 sm:p-10 lg:p-14 xl:p-16 lg:border-r border-[rgba(17,19,21,0.14)] flex flex-col justify-between gap-10">
           <div className="space-y-8">
             <div className="mono-label text-[#4A5056]">
@@ -126,7 +206,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           <div className="relative aspect-[4/5] w-full max-w-[440px] overflow-hidden border border-[rgba(17,19,21,0.2)] bg-[#CBD2D8] group">
             <div className="w-full h-full scale-[1.18] origin-[49%_86%]">
               <img
-                src="/assets/aistudio/_____2026-11-09_121956_814_a698295c.jpg"
+                src={assetUrl('/assets/aistudio/_____2026-11-09_121956_814_a698295c.jpg')}
                 alt="李晨澍肖像"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-[49%_50%] grayscale contrast-[1.06] group-hover:grayscale-[25%] transition-all duration-700"
@@ -157,12 +237,20 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       </section>
 
       {/* 2. 3 个操盘方法论切片（1px 纵线分割） */}
-      <section className="border-b border-[rgba(17,19,21,0.14)] bg-[#EEF1F3]">
+      <section
+        id="about-methodology"
+        className="scroll-mt-[100px] border-b border-[rgba(17,19,21,0.14)] bg-[#EEF1F3]"
+      >
         <div className="px-6 sm:px-10 lg:px-12 py-8 sm:py-10 border-b border-[rgba(17,19,21,0.14)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <div className="mono-label text-[#4A5056]">SECTION 02 // METHODOLOGY</div>
             <h2 className="font-serif-sc font-extralight text-[28px] sm:text-[36px] text-[#111315] leading-snug">
-              <CjkText text="三个操盘方法论切片" />
+              <EditorialTypewriter
+                lines={['我会这样做……']}
+                charDelayMs={150}
+                holdMs={2800}
+                loop={true}
+              />
             </h2>
           </div>
           <span className="mono-label text-[10px] text-[#4A5056]">
@@ -200,14 +288,17 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       </section>
 
       {/* 3. 两栏履历与教育时间线（出版物目录账本式 1px 网格） */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 border-b border-[rgba(17,19,21,0.14)] bg-[#E5E9EC] divide-y lg:divide-y-0 lg:divide-x divide-[rgba(17,19,21,0.14)]">
+      <section
+        id="about-timeline"
+        className="scroll-mt-[100px] grid grid-cols-1 lg:grid-cols-2 border-b border-[rgba(17,19,21,0.14)] bg-[#E5E9EC] divide-y lg:divide-y-0 lg:divide-x divide-[rgba(17,19,21,0.14)]"
+      >
         {/* 左栏：职业履历 */}
         <Reveal className="p-6 sm:p-10 lg:p-14 space-y-8">
           <div className="border-b border-[rgba(17,19,21,0.14)] pb-4 flex items-baseline justify-between">
             <h2 className="font-serif-sc font-extralight text-[26px] sm:text-[32px] text-[#111315]">
               职业履历
             </h2>
-            <span className="mono-label text-[10px] text-[#4A5056]">EXPERIENCE</span>
+            <span className="mono-label text-[10px] text-[#4A5056]">03.1 // EXPERIENCE</span>
           </div>
 
           <div className="divide-y divide-[rgba(17,19,21,0.12)]">
@@ -257,16 +348,21 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <h2 className="font-serif-sc font-extralight text-[26px] sm:text-[32px] text-[#111315]">
               教育背景
             </h2>
-            <span className="mono-label text-[10px] text-[#4A5056]">EDUCATION</span>
+            <span className="mono-label text-[10px] text-[#4A5056]">03.2 // EDUCATION</span>
           </div>
 
           <div className="divide-y divide-[rgba(17,19,21,0.12)]">
             <div className="py-6 first:pt-0 space-y-2.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-serif-sc font-light text-[20px] text-[#111315]">
-                  <CjkText text="UCL Bartlett · 伦敦大学学院巴特莱特建筑学院" minTailChars={5} />
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="font-serif-sc font-light text-[20px] text-[#111315] leading-[1.35]">
+                  <span className="block font-mono text-[13px] tracking-[0.06em] text-[#4A5056] mb-1">
+                    UCL Bartlett
+                  </span>
+                  <span className="block">
+                    <CjkText text="伦敦大学学院巴特莱特建筑学院" minTailChars={5} />
+                  </span>
                 </h3>
-                <span className="px-2 py-0.5 bg-[#FFFFFF] border border-[rgba(17,19,21,0.18)] font-sans-sc text-[11px] leading-none text-[#111315]">
+                <span className="px-2 py-1 bg-[#FFFFFF] border border-[rgba(17,19,21,0.18)] font-sans-sc text-[11px] leading-none text-[#111315] shrink-0 mt-0.5">
                   建筑学硕士
                 </span>
               </div>
@@ -305,10 +401,13 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       </section>
 
       {/* 4. 2×2 核心能力矩阵 */}
-      <section className="border-b border-[rgba(17,19,21,0.14)] bg-[#E5E9EC]">
+      <section
+        id="about-capabilities"
+        className="scroll-mt-[100px] border-b border-[rgba(17,19,21,0.14)] bg-[#E5E9EC]"
+      >
         <div className="px-6 sm:px-10 lg:px-12 py-8 sm:py-10 border-b border-[rgba(17,19,21,0.14)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
-            <div className="mono-label text-[#4A5056]">SECTION 03 // CAPABILITY MATRIX 2×2</div>
+            <div className="mono-label text-[#4A5056]">SECTION 04 // CAPABILITY MATRIX 2×2</div>
             <h2 className="font-serif-sc font-extralight text-[28px] sm:text-[36px] text-[#111315] leading-snug">
               <CjkText text="核心能力与协作方式" />
             </h2>

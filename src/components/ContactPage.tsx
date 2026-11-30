@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Copy, Mail, QrCode, X } from 'lucide-react';
 import { CONTACT_CONFIG } from '../data/aiLabData';
 import { STUDIO_EASE } from './MotionPrimitives';
 import { CjkText } from './CjkText';
+import { assetUrl } from '../utils/assetUrl';
 
 export function ContactPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -237,7 +238,7 @@ export function ContactPage() {
               {CONTACT_CONFIG.wechatQrImage ? (
                 <div className="aspect-square w-full overflow-hidden border border-[rgba(17,19,21,0.16)] bg-[#FFFFFF] p-3">
                   <img
-                    src={CONTACT_CONFIG.wechatQrImage}
+                    src={assetUrl(CONTACT_CONFIG.wechatQrImage)}
                     alt="李晨澍微信二维码"
                     className="w-full h-full object-contain"
                   />

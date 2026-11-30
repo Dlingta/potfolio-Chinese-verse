@@ -11,6 +11,7 @@ import {
   STUDIO_EASE,
 } from './MotionPrimitives';
 import { CjkText } from './CjkText';
+import { assetUrl } from '../utils/assetUrl';
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
@@ -662,7 +663,7 @@ export function HomePage({
                       className="h-11 w-28 sm:w-32 px-4 border-r border-[rgba(17,19,21,0.1)] flex items-center justify-center shrink-0"
                     >
                       <img
-                        src={logo.src}
+                        src={assetUrl(logo.src)}
                         alt={logo.alt}
                         loading="eager"
                         decoding="async"
