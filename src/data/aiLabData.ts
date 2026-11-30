@@ -268,8 +268,8 @@ export const AI_ARTIFACTS: AiArtifact[] = [
 export const CONTACT_CONFIG = {
   city: '坐标上海',
   availability: '欢迎探讨新的工作机会与跨界合作',
-  email: 'lichenshu.studio@gmail.com',
-  wechatId: 'lichenshu_spatial',
+  email: 'lcs9512@qq.com',
+  wechatId: 'lcs19951226',
   /** 替换为真实微信二维码图片路径，如 '/assets/wechat-qr.png'；留空则显示极简二维码预留位 */
   wechatQrImage: null as string | null,
   linkedinUrl: 'https://www.linkedin.com/',
