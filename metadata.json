@@ -1,0 +1,8 @@
+{
+  "name": "个人网站中文版",
+  "description": "李晨澍个人作品集：商业空间项目统筹、空间策展、策略设计与策展人 AI 实验台。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
