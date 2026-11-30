@@ -32,7 +32,7 @@
     font-family: var(--font-sans-cn);
     font-weight: 300;
     font-size: 13px;
-    line-height: 2.05;
+    line-height: 1.62;
     letter-spacing: 0.05em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -56,11 +56,11 @@
   font-style: italic;
 }
 
-/* 中文展墙微排正文（12.5px-13.5px, 行高 1.95-2.15, 字距 0.05em） */
+/* 中文展墙微排正文（12.5px-13.5px, 行高 1.62, 字距 0.05em） */
 .font-sans-sc {
   font-family: var(--font-sans-cn);
   font-weight: 300;
-  line-height: 2.05;
+  line-height: 1.62;
   letter-spacing: 0.05em;
   line-break: strict;
   text-wrap: pretty;
@@ -71,7 +71,7 @@
   font-family: var(--font-sans-cn);
   font-weight: 300;
   font-size: 13px;
-  line-height: 2.05;
+  line-height: 1.62;
   letter-spacing: 0.05em;
   color: rgba(17, 19, 21, 0.72);
   line-break: strict;
