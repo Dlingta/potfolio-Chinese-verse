@@ -579,27 +579,35 @@ function PrintCvSheet({
       sectionLabel="CURRICULUM VITAE // 一页式正式履历（纸面专享）"
       editionMark={edition.cover.editionMark}
     >
-      <div className={`w-full h-full flex flex-col bg-[#E5E9EC] ${isA4 ? 'p-8 gap-5' : 'p-6 gap-4'}`}>
-        {/* 抬头 + 私密联系方式带 */}
-        <div className="bg-[#FFFFFF] border border-[rgba(17,19,21,0.18)] p-4 flex items-center justify-between gap-6">
-          <div className="space-y-1">
+      <div
+        className={`w-full h-full flex flex-col justify-between bg-[#E5E9EC] overflow-hidden ${
+          isA4 ? 'p-7 gap-5' : 'px-6 py-5 gap-3.5'
+        }`}
+      >
+        {/* 1. 抬头 + 私密联系方式带（上下严格等距留白） */}
+        <div
+          className={`shrink-0 bg-[#FFFFFF] border border-[rgba(17,19,21,0.18)] flex items-center justify-between gap-6 ${
+            isA4 ? 'px-6 py-4' : 'px-5 py-3.5'
+          }`}
+        >
+          <div className="space-y-1 min-w-0">
             <div className="flex items-baseline gap-3">
-              <h2 className="font-serif-sc font-light text-[24px] text-[#111315] leading-none">
+              <h2 className="font-serif-sc font-light text-[23px] text-[#111315] leading-none">
                 李晨澍
               </h2>
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#4A5056]">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#4A5056]">
                 LI CHENSHU
               </span>
-              <span className="bg-[#32F2EC] text-[#111315] font-mono text-[8.5px] px-1.5 py-0.5">
+              <span className="bg-[#32F2EC] text-[#111315] font-mono text-[8.5px] px-1.5 py-0.5 leading-none">
                 PRINT CV
               </span>
             </div>
-            <div className="font-sans-sc text-[11px] text-[#4A5056]">
+            <div className="font-sans-sc text-[10.8px] text-[#4A5056] leading-snug">
               {printOnly.availability}
             </div>
           </div>
 
-          <div className="text-right space-y-1 font-mono text-[9.5px] text-[#111315] shrink-0">
+          <div className="text-right space-y-0.5 font-mono text-[9.5px] text-[#111315] shrink-0 leading-[1.45]">
             {printOnly.privatePhone.trim() && (
               <div>TEL · {printOnly.privatePhone}</div>
             )}
@@ -609,45 +617,48 @@ function PrintCvSheet({
             {printOnly.privateWechat.trim() && (
               <div>WECHAT · {printOnly.privateWechat}</div>
             )}
-            <div className="font-sans-sc text-[10px] text-[#4A5056]">{printOnly.city}</div>
+            <div className="font-sans-sc text-[10px] text-[#4A5056] pt-0.5">{printOnly.city}</div>
           </div>
         </div>
 
-        {/* 主体两栏（16:9 左右分栏，A4 上下+双栏组合） */}
+        {/* 2. 主体履历区（16:9 左 7 栏工作履历 + 右 5 栏教育背景；A4 上下舒展排布，块内上下留白完全对称） */}
         <div
           className={`flex-1 min-h-0 grid ${
-            isA4 ? 'grid-cols-1 gap-5' : 'grid-cols-12 gap-5'
+            isA4 ? 'grid-cols-1 grid-rows-[1.25fr_1fr] gap-5' : 'grid-cols-12 gap-4'
           }`}
         >
-          {/* 职业履历 */}
+          {/* 工作履历 */}
           <div
             className={`${
-              isA4 ? '' : 'col-span-7'
-            } border border-[rgba(17,19,21,0.14)] bg-[#EEF1F3] p-4 flex flex-col justify-between`}
+              isA4 ? 'px-6 py-5' : 'col-span-7 px-5 py-4'
+            } min-h-0 border border-[rgba(17,19,21,0.14)] bg-[#EEF1F3] flex flex-col justify-between overflow-hidden`}
           >
-            <div>
-              <div className="flex items-center justify-between border-b border-[rgba(17,19,21,0.14)] pb-2 mb-3">
-                <span className="font-serif-sc font-light text-[16px] text-[#111315]">
-                  工作履历
-                </span>
-                <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[#4A5056]">
-                  EXPERIENCE
-                </span>
-              </div>
+            <div className="shrink-0 flex items-center justify-between border-b border-[rgba(17,19,21,0.14)] pb-2">
+              <span className="font-serif-sc font-light text-[15.5px] text-[#111315] leading-none">
+                工作履历
+              </span>
+              <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[#4A5056]">
+                EXPERIENCE
+              </span>
+            </div>
 
+            <div className="flex-1 min-h-0 flex flex-col justify-center py-2">
               <div className="divide-y divide-[rgba(17,19,21,0.12)]">
                 {printOnly.experiences.map((exp) => (
-                  <div key={exp.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
+                  <div
+                    key={exp.id}
+                    className={`${isA4 ? 'py-4' : 'py-3'} first:pt-0 last:pb-0 space-y-1`}
+                  >
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-serif-sc font-normal text-[14px] text-[#111315]">
+                      <span className="font-serif-sc font-normal text-[14px] text-[#111315] leading-snug">
                         {exp.role}
                       </span>
-                      <span className="font-mono text-[9.5px] text-[#111315] bg-[#FFFFFF] border border-[rgba(17,19,21,0.14)] px-1.5 py-0.5 shrink-0">
+                      <span className="font-mono text-[9px] text-[#111315] bg-[#FFFFFF] border border-[rgba(17,19,21,0.14)] px-1.5 py-0.5 shrink-0 leading-none">
                         {exp.period}
                       </span>
                     </div>
                     <div className="font-sans-sc text-[10.5px] text-[#4A5056]">{exp.org}</div>
-                    <p className="font-sans-sc text-[10.8px] leading-[1.55] text-[#111315]/82 pt-0.5">
+                    <p className="font-sans-sc text-[10.6px] leading-[1.56] text-[#111315]/82 pt-0.5">
                       <CjkText text={exp.summary} />
                     </p>
                   </div>
@@ -655,43 +666,62 @@ function PrintCvSheet({
               </div>
             </div>
 
-            <div className="pt-3 mt-3 border-t border-[rgba(17,19,21,0.12)] flex items-center justify-between font-mono text-[8.5px] text-[#4A5056]">
+            <div className="shrink-0 pt-2.5 border-t border-[rgba(17,19,21,0.12)] flex items-center justify-between font-mono text-[8.5px] text-[#4A5056]">
               <span>20+ DELIVERED PROJECTS · 80% TENDER WIN RATE</span>
               <span>10–20 CROSS-DISCIPLINARY TEAM</span>
             </div>
           </div>
 
-          {/* 教育背景 + 核心能力 */}
-          <div className={`${isA4 ? 'grid grid-cols-2 gap-5' : 'col-span-5 flex flex-col gap-4'}`}>
-            <div className="border border-[rgba(17,19,21,0.14)] bg-[#DCE2E6]/55 p-4 flex-1">
-              <div className="flex items-center justify-between border-b border-[rgba(17,19,21,0.14)] pb-2 mb-3">
-                <span className="font-serif-sc font-light text-[16px] text-[#111315]">
-                  教育背景
-                </span>
-                <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[#4A5056]">
-                  EDUCATION
-                </span>
-              </div>
+          {/* 教育背景 */}
+          <div
+            className={`${
+              isA4 ? 'px-6 py-5' : 'col-span-5 px-5 py-4'
+            } min-h-0 border border-[rgba(17,19,21,0.14)] bg-[#DCE2E6]/55 flex flex-col justify-between overflow-hidden`}
+          >
+            <div className="shrink-0 flex items-center justify-between border-b border-[rgba(17,19,21,0.14)] pb-2">
+              <span className="font-serif-sc font-light text-[15.5px] text-[#111315] leading-none">
+                教育背景
+              </span>
+              <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[#4A5056]">
+                EDUCATION
+              </span>
+            </div>
 
-              <div className="divide-y divide-[rgba(17,19,21,0.12)]">
-                {printOnly.educations.map((edu) => (
-                  <div key={edu.id} className="py-2.5 first:pt-0 last:pb-0 space-y-0.5">
+            <div className="flex-1 min-h-0 flex flex-col justify-center py-2">
+              <div
+                className={
+                  isA4
+                    ? 'grid grid-cols-2 gap-6 divide-x divide-[rgba(17,19,21,0.12)]'
+                    : 'divide-y divide-[rgba(17,19,21,0.12)]'
+                }
+              >
+                {printOnly.educations.map((edu, idx) => (
+                  <div
+                    key={edu.id}
+                    className={`${
+                      isA4
+                        ? idx > 0
+                          ? 'pl-6 space-y-1'
+                          : 'space-y-1'
+                        : 'py-3 first:pt-0 last:pb-0 space-y-0.5'
+                    }`}
+                  >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="font-mono text-[9.5px] tracking-[0.06em] text-[#4A5056]">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[9px] tracking-[0.06em] text-[#4A5056]">
                           {edu.schoolEn}
                         </div>
                         <div className="font-serif-sc font-normal text-[13px] text-[#111315] leading-snug">
                           {edu.schoolZh}
                         </div>
                       </div>
-                      <span className="font-mono text-[8.5px] bg-[#FFFFFF] border border-[rgba(17,19,21,0.15)] px-1.5 py-0.5 text-[#111315] shrink-0">
+                      <span className="font-mono text-[8.5px] bg-[#FFFFFF] border border-[rgba(17,19,21,0.15)] px-1.5 py-0.5 text-[#111315] shrink-0 leading-none">
                         {edu.period}
                       </span>
                     </div>
                     <div className="font-sans-sc text-[10px] text-[#4A5056]">{edu.degree}</div>
                     {edu.note && (
-                      <p className="font-sans-sc text-[10px] leading-[1.48] text-[#111315]/75">
+                      <p className="font-sans-sc text-[10px] leading-[1.52] text-[#111315]/75 pt-0.5">
                         {edu.note}
                       </p>
                     )}
@@ -700,28 +730,42 @@ function PrintCvSheet({
               </div>
             </div>
 
-            <div className="border border-[rgba(17,19,21,0.14)] bg-[#FFFFFF] p-4">
-              <div className="flex items-center justify-between border-b border-[rgba(17,19,21,0.14)] pb-2 mb-2.5">
-                <span className="font-serif-sc font-light text-[15px] text-[#111315]">
-                  核心能力矩阵
-                </span>
-                <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[#4A5056]">
-                  CAPABILITIES
-                </span>
-              </div>
-              <ul className="grid grid-cols-1 gap-1.5">
-                {printOnly.coreSkills.map((skill, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-center gap-2 font-sans-sc text-[10.5px] text-[#111315]/85"
-                  >
-                    <span className="w-1.5 h-1.5 bg-[#32F2EC] border border-[#111315]/35 shrink-0" />
-                    <span>{skill}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="shrink-0 pt-2.5 border-t border-[rgba(17,19,21,0.12)] flex items-center justify-between font-mono text-[8.5px] text-[#4A5056]">
+              <span>CAFA · B.ARCH</span>
+              <span>UCL BARTLETT · M.ARCH</span>
             </div>
           </div>
+        </div>
+
+        {/* 3. 通栏核心能力矩阵（3列×2行或2列×3行自然贴合高度，上下内边距严格对称，绝不挤压底边） */}
+        <div
+          className={`shrink-0 border border-[rgba(17,19,21,0.14)] bg-[#FFFFFF] ${
+            isA4 ? 'px-6 py-5' : 'px-5 py-4'
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-[rgba(17,19,21,0.14)] pb-2 mb-3">
+            <span className="font-serif-sc font-light text-[15px] text-[#111315] leading-none">
+              核心能力矩阵
+            </span>
+            <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[#4A5056]">
+              CAPABILITIES
+            </span>
+          </div>
+          <ul
+            className={`grid ${
+              isA4 ? 'grid-cols-2 gap-x-8 gap-y-2.5' : 'grid-cols-3 gap-x-6 gap-y-2'
+            }`}
+          >
+            {printOnly.coreSkills.map((skill, idx) => (
+              <li
+                key={idx}
+                className="flex items-center gap-2 font-sans-sc text-[10.5px] leading-[1.4] text-[#111315]/88"
+              >
+                <span className="w-1.5 h-1.5 bg-[#32F2EC] border border-[#111315]/35 shrink-0" />
+                <span className="truncate">{skill}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </SheetChrome>

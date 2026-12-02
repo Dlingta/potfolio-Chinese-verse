@@ -33,7 +33,7 @@ export const SPATIAL_CATEGORY_ZH: Record<Project['categoryKey'], string> = {
  */
 export const SPATIAL_PROJECTS_ZH: Record<string, SpatialProjectZh> = {
   'yibin-slide': {
-    title: '银色闪店',
+    title: '银色闪电',
     year: '2025.10',
     location: '宜宾',
     client: '宜宾万象天地',
