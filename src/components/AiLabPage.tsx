@@ -128,9 +128,9 @@ export function AiLabPage({
         </div>
 
         <header className="px-6 sm:px-10 lg:px-12 py-12 sm:py-16 flex flex-col xl:flex-row xl:items-end justify-between gap-10 max-w-[1640px] mx-auto">
-          <div className="space-y-5 max-w-2xl">
+          <div className="space-y-5 max-w-2xl min-w-0">
             {/* 严格按逗号两行断行 + 顺序打字循环，杜绝孤字 */}
-            <h1 className="font-serif-sc font-extralight text-[36px] sm:text-[52px] lg:text-[62px] leading-[1.2] tracking-[0.04em] text-[#111315]">
+            <h1 className="font-serif-sc font-extralight text-[clamp(32px,4vw,60px)] leading-[1.2] tracking-[0.04em] text-[#111315]">
               <EditorialTypewriter
                 lines={['从 70 米地标，', '到 6 英寸工具。']}
                 charDelayMs={135}
@@ -150,25 +150,23 @@ export function AiLabPage({
           <div
             role="group"
             aria-label="实验台展品调光筛选"
-            className="flex flex-wrap items-center border border-[rgba(17,19,21,0.18)] bg-[#EEF1F3]"
+            className="grid grid-cols-3 sm:inline-flex items-stretch border border-[rgba(17,19,21,0.18)] bg-[#EEF1F3] divide-x divide-[rgba(17,19,21,0.14)] shrink-0"
           >
-            {FILTERS.map((f, idx) => {
+            {FILTERS.map((f) => {
               const active = activeFilter === f.key;
               return (
                 <button
                   key={f.key}
                   type="button"
                   onClick={() => setActiveFilter(f.key)}
-                  className={`px-4 py-3 text-left transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
-                    idx < FILTERS.length - 1 ? 'border-r border-[rgba(17,19,21,0.14)]' : ''
-                  } ${
+                  className={`px-3 sm:px-4 py-3 text-left transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[#32F2EC] text-[#111315]'
                       : 'bg-transparent text-[#4A5056] hover:bg-[#FFFFFF] hover:text-[#111315]'
                   }`}
                 >
                   <div className="mono-label text-[9.5px] opacity-70">{f.en}</div>
-                  <div className="font-sans-sc text-[12px] font-normal mt-0.5">{f.label}</div>
+                  <div className="font-sans-sc text-[11.5px] sm:text-[12px] font-normal mt-0.5">{f.label}</div>
                 </button>
               );
             })}
@@ -418,27 +416,6 @@ export function AiLabPage({
               </div>
 
               <div className="relative">
-                {/* 背面“手写喂养纸条”展签贴片：悬停向右滑出 16px，露出荧光青 AI 视觉识字标签 */}
-                <div
-                  aria-hidden="true"
-                  className="hidden sm:flex flex-col justify-between absolute bottom-6 -right-12 w-36 h-44 bg-[#FFFFFF] text-[#111315] border border-[rgba(17,19,21,0.22)] p-3.5 rotate-[4deg] transition-transform duration-500 ease-out group-hover:translate-x-[16px] z-0"
-                >
-                  <div className="space-y-1.5 border-b border-dashed border-[rgba(17,19,21,0.2)] pb-2">
-                    <div className="mono-label text-[9px] text-[#4A5056]">FIELD NOTE</div>
-                    <div className="font-serif-sc text-[11px] leading-snug text-[#111315]">
-                      03:15 配方奶 90ml
-                      <br />
-                      05:40 换尿布 · 安睡
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="px-1.5 py-0.5 bg-[#32F2EC] font-sans-sc text-[10px] font-normal text-[#111315]">
-                      AI 视觉识字
-                    </span>
-                    <span className="w-1.5 h-1.5 bg-[#111315]" />
-                  </div>
-                </div>
-
                 {/* 主画框 */}
                 <div className="relative z-10 aspect-[9/16] w-full overflow-hidden border border-[rgba(17,19,21,0.2)] group-hover:border-[#111315] bg-[#141A2B] transition-colors">
                   <img
@@ -452,6 +429,30 @@ export function AiLabPage({
                     <span className="px-1.5 py-0.5 bg-[#32F2EC] font-sans-sc normal-case text-[10px]">
                       纸条 → 星轨手帐
                     </span>
+                  </div>
+                </div>
+
+                {/* 前景“手写喂养纸条”展签贴片：置于画面左侧前景，文字 100% 完整可读，绝不被主图遮挡或被右边缘裁切 */}
+                <div
+                  aria-hidden="true"
+                  className="hidden sm:flex flex-col justify-between absolute bottom-16 -left-10 xl:-left-20 w-[156px] bg-[#FFFFFF] text-[#111315] border border-[rgba(17,19,21,0.26)] p-3.5 -rotate-[3deg] transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:rotate-0 z-20"
+                >
+                  <div className="space-y-1.5 border-b border-dashed border-[rgba(17,19,21,0.2)] pb-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="mono-label text-[9px] text-[#4A5056]">FIELD NOTE</span>
+                      <span className="w-1.5 h-1.5 bg-[#32F2EC] border border-[#111315]/35" />
+                    </div>
+                    <div className="font-serif-sc text-[11.5px] leading-[1.55] text-[#111315]">
+                      03:15 配方奶 90ml
+                      <br />
+                      05:40 换尿布 · 安睡
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2">
+                    <span className="px-1.5 py-0.5 bg-[#32F2EC] font-sans-sc text-[9.5px] font-normal text-[#111315]">
+                      手写纸条样本
+                    </span>
+                    <span className="w-1.5 h-1.5 bg-[#111315]" />
                   </div>
                 </div>
               </div>

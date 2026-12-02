@@ -48,31 +48,55 @@ export function ContactPage() {
       {/* 主体：单屏极简名片（零表单、零圆角、1px 网格） */}
       <div className="flex-1 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-14 sm:py-20">
         <div className="max-w-[1360px] mx-auto w-full space-y-14 sm:space-y-16">
-          <header className="space-y-6 max-w-4xl">
-            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 bg-[#FFFFFF] border border-[rgba(17,19,21,0.16)] font-sans-sc text-[12px] text-[#111315]">
-              <span className="w-2 h-2 bg-[#32F2EC] border border-[#111315]/30 shrink-0" />
-              <span>
-                <CjkText text={`${CONTACT_CONFIG.city} · ${CONTACT_CONFIG.availability}`} minTailChars={5} />
-              </span>
+          <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-12">
+            <div className="space-y-6 max-w-4xl min-w-0">
+              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 bg-[#FFFFFF] border border-[rgba(17,19,21,0.16)] font-sans-sc text-[12px] text-[#111315]">
+                <span className="w-2 h-2 bg-[#32F2EC] border border-[#111315]/30 shrink-0" />
+                <span>
+                  <CjkText text={`${CONTACT_CONFIG.city} · ${CONTACT_CONFIG.availability}`} minTailChars={5} />
+                </span>
+              </div>
+
+              {/* 桌面端严格单行饱满呈现，极窄移动端语义均分两行，彻底消除孤字/孤标点 */}
+              <h1 className="font-serif-sc font-extralight text-[32px] sm:text-[42px] lg:text-[50px] xl:text-[64px] leading-[1.18] tracking-[0.04em] text-[#111315]">
+                <span className="hidden sm:inline whitespace-nowrap">
+                  一起造点有意思的东西。
+                </span>
+                <span className="sm:hidden block">
+                  <span className="block whitespace-nowrap">一起造点</span>
+                  <span className="block whitespace-nowrap">有意思的东西。</span>
+                </span>
+              </h1>
+
+              <p className="monograph-prose max-w-[640px] text-[#4A5056]">
+                <CjkText
+                  text="无论你正在寻找空间策略与落地负责人、筹备商业地标与品牌特展，还是想探讨空间设计与 AI 工具的跨界合作，直接通过以下任意方式联系我即可。"
+                  minTailChars={5}
+                />
+              </p>
             </div>
 
-            {/* 桌面端严格单行饱满呈现，极窄移动端语义均分两行，彻底消除孤字/孤标点 */}
-            <h1 className="font-serif-sc font-extralight text-[36px] sm:text-[54px] lg:text-[64px] xl:text-[72px] leading-[1.18] tracking-[0.04em] text-[#111315]">
-              <span className="hidden sm:inline whitespace-nowrap">
-                一起造点有意思的东西。
-              </span>
-              <span className="sm:hidden block">
-                <span className="block whitespace-nowrap">一起造点</span>
-                <span className="block whitespace-nowrap">有意思的东西。</span>
-              </span>
-            </h1>
-
-            <p className="monograph-prose max-w-[640px] text-[#4A5056]">
-              <CjkText
-                text="不设繁琐表单。无论你正在寻找空间策略与落地负责人、筹备商业地标与品牌特展，还是想探讨空间设计与 AI 工具的跨界合作，直接通过以下任意方式联系我即可。"
-                minTailChars={5}
-              />
-            </p>
+            {/* 个人名片肖像展签切片 */}
+            <div className="group/card-photo w-[144px] sm:w-[164px] shrink-0 bg-[#FFFFFF] border border-[rgba(17,19,21,0.18)] p-2">
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#CBD2D8]">
+                <div className="w-full h-full scale-[1.2] origin-[50%_78%]">
+                  <img
+                    src={assetUrl(CONTACT_CONFIG.portraitImage)}
+                    alt="李晨澍肖像"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-[50%_45%] grayscale contrast-[1.06] group-hover/card-photo:grayscale-[20%] transition-all duration-500"
+                  />
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 right-0 bottom-0 w-[3.5px] bg-[#32F2EC]/85 mix-blend-multiply"
+                />
+              </div>
+              <div className="pt-2 flex items-center justify-between mono-label text-[9px] text-[#4A5056]">
+                <span>LI CHENSHU</span>
+                <span className="w-1.5 h-1.5 bg-[#32F2EC] border border-[#111315]/30" />
+              </div>
+            </div>
           </header>
 
           {/* 3 项零摩擦名片网格 */}

@@ -270,6 +270,8 @@ export const CONTACT_CONFIG = {
   availability: '欢迎探讨新的工作机会与跨界合作',
   email: 'lcs9512@qq.com',
   wechatId: 'lcs19951226',
+  /** 个人肖像照片路径（全站首页、关于页、联系名片统一同步显示，随时可替换） */
+  portraitImage: '/assets/aistudio/_____2026-11-09_121956_814_a698295c.jpg',
   /** 替换为真实微信二维码图片路径，如 '/assets/wechat-qr.png'；留空则显示极简二维码预留位 */
   wechatQrImage: null as string | null,
   linkedinUrl: 'https://www.linkedin.com/',

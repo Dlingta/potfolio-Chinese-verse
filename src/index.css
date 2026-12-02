@@ -36,7 +36,7 @@
     letter-spacing: 0.05em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -161,6 +161,14 @@
 }
 .custom-scroll::-webkit-scrollbar-thumb {
   background: rgba(17, 19, 21, 0.22);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* 单行客户 Logo 轮廓印记无缝滚动带 */

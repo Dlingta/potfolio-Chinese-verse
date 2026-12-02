@@ -1,0 +1,110 @@
+/* ============================================================================
+   Portfolio PDF Studio — 真矢量打印管线与隔离样式
+   1. 屏幕上完全隐藏纯打印容器 #pdf-print-root
+   2. @media print 时彻底隐藏原网站根节点与三栏工作台 UI，仅输出纯净书页队列
+   3. 强制 print-color-adjust: exact，冻结动画，消除多余空白尾页
+   ============================================================================ */
+
+/* 默认屏幕态：打印专用队列隐藏 */
+#pdf-print-root {
+  display: none;
+}
+
+/* 单页画幅通用基础规则（保留原站冷银灰纸张感与零圆角美学） */
+.pdf-book-sheet {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: #E5E9EC;
+  color: #111315;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  color-adjust: exact;
+  border-radius: 0 !important;
+}
+
+.pdf-book-sheet * {
+  box-sizing: border-box;
+}
+
+.pdf-avoid-break {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #E5E9EC !important;
+    overflow: visible !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* 当从 PDF 装帧台触发导出时，彻底隐藏原网站与所有工作台操作界面（#pdf-print-root 通过 Portal 独立挂载在 body 下） */
+  body.pdf-studio-printing #root,
+  body.pdf-studio-printing #app-main-site,
+  body.pdf-studio-printing .pdf-studio-chrome,
+  body.pdf-studio-printing .pdf-studio-trigger {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body.pdf-studio-printing #pdf-print-root {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  /* 局部微创防崩坏：冻结一切入场动画，强制终态清晰可见 */
+  body.pdf-studio-printing #pdf-print-root *,
+  body.pdf-studio-printing #pdf-print-root *::before,
+  body.pdf-studio-printing #pdf-print-root *::after {
+    animation: none !important;
+    transition: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  body.pdf-studio-printing #pdf-print-root .pdf-book-sheet {
+    display: block !important;
+    width: var(--pdf-page-width, 297mm) !important;
+    height: var(--pdf-page-height, 167mm) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  /* 严格防止最后一页后产生多余空白尾页 */
+  body.pdf-studio-printing #pdf-print-root .pdf-book-sheet:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  body.pdf-studio-printing #pdf-print-root img,
+  body.pdf-studio-printing #pdf-print-root figure,
+  body.pdf-studio-printing #pdf-print-root .pdf-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* 正常直接打印网页（非 Studio 导出）时也隐藏 Studio 触发按钮 */
+  .pdf-studio-trigger {
+    display: none !important;
+  }
+}

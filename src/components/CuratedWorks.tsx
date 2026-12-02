@@ -26,8 +26,13 @@ export function CuratedWorks({ activeRole = 'director', onOpenProject }: Curated
   const springPreviewY = useSpring(previewY, { stiffness: 260, damping: 28, mass: 0.5 });
 
   const handleIndexPointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    previewX.set(e.clientX + 28);
-    previewY.set(e.clientY - 120);
+    const cardW = 320;
+    const cardH = 250;
+    const maxX = Math.max(48, window.innerWidth - cardW - 24);
+    const maxY = Math.max(68, window.innerHeight - cardH - 20);
+    const desiredX = e.clientX + 28 > maxX ? e.clientX - cardW - 24 : e.clientX + 28;
+    previewX.set(Math.max(48, Math.min(desiredX, maxX)));
+    previewY.set(Math.max(68, Math.min(e.clientY - 120, maxY)));
   };
 
   // 将 27 个原有空间项目完整叠加纯中文呈现层，不删改原数据与图片数组

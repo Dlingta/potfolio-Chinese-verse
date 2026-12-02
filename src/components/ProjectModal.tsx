@@ -351,14 +351,14 @@ export function ProjectModal({ projectId, onClose, onSelectProject }: ProjectMod
                   : totalPlates === 6 || totalPlates === 12 || totalPlates === 18
                   ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-6'
                   : totalPlates === 8
-                  ? 'grid-cols-2 sm:grid-cols-4 md:grid-cols-8'
+                  ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-8'
                   : totalPlates === 9
-                  ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-9'
+                  ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-9'
                   : totalPlates === 10
-                  ? 'grid-cols-2 sm:grid-cols-5 md:grid-cols-10'
+                  ? 'grid-cols-2 sm:grid-cols-5 lg:grid-cols-10'
                   : totalPlates <= 4
                   ? 'grid-cols-2 sm:grid-cols-4'
-                  : 'grid-cols-2 sm:grid-cols-4 md:grid-cols-7'
+                  : 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7'
               }`}
             >
               {activePlates.map((p, idx) => {

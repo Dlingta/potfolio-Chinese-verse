@@ -14,6 +14,7 @@ import { ContactPage } from './components/ContactPage';
 import { Footer } from './components/Footer';
 import { ProjectModal } from './components/ProjectModal';
 import { STUDIO_EASE } from './components/MotionPrimitives';
+import { PdfStudioEntry } from './pdf-studio/PdfStudioEntry';
 
 const VALID_PAGES: PageId[] = ['home', 'spatial', 'ai-lab', 'about', 'contact'];
 
@@ -25,23 +26,30 @@ const PAGE_RULER_META: Record<PageId, string> = {
   contact: 'PG. 05 / CONTACT',
 };
 
-function getPageFromHash(): PageId {
+function getPageFromLocation(): PageId {
   const hash = window.location.hash.replace(/^#\/?/, '') as PageId;
-  return VALID_PAGES.includes(hash) ? hash : 'home';
+  if (VALID_PAGES.includes(hash)) return hash;
+  const pathSeg = window.location.pathname.replace(/^\/+|\/+$/g, '') as PageId;
+  if (VALID_PAGES.includes(pathSeg)) return pathSeg;
+  return 'home';
 }
 
 export default function App() {
-  const [activePage, setActivePage] = useState<PageId>(() => getPageFromHash());
+  const [activePage, setActivePage] = useState<PageId>(() => getPageFromLocation());
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [pendingAiArtifactId, setPendingAiArtifactId] = useState<string | null>(null);
 
   useEffect(() => {
-    const onHashChange = () => {
-      setActivePage(getPageFromHash());
+    const syncPage = () => {
+      setActivePage(getPageFromLocation());
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncPage);
+    window.addEventListener('popstate', syncPage);
+    return () => {
+      window.removeEventListener('hashchange', syncPage);
+      window.removeEventListener('popstate', syncPage);
+    };
   }, []);
 
   const handleNavigate = (page: PageId) => {
@@ -51,7 +59,7 @@ export default function App() {
     }
     setActivePage(page);
     if (window.location.hash !== `#${page}`) {
-      window.history.pushState(null, '', `#${page}`);
+      window.history.pushState(null, '', `${window.location.search}#${page}`);
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -63,7 +71,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#E5E9EC] text-[#111315] font-sans-sc selection:bg-[#32F2EC] selection:text-[#111315] overflow-x-clip">
+      <div
+        id="app-main-site"
+        className="relative min-h-screen bg-[#E5E9EC] text-[#111315] font-sans-sc selection:bg-[#32F2EC] selection:text-[#111315] overflow-x-clip"
+      >
         {/* 冷银灰纸张极微颗粒纹理 */}
         <div className="fixed inset-0 paper-grain pointer-events-none z-50 opacity-50" />
 
@@ -142,6 +153,9 @@ export default function App() {
           onSelectProject={(id) => setSelectedProjectId(id)}
         />
       </div>
+
+      {/* 创作者专属：多版本求职 PDF 作品集装帧工作台（公私隔离，零污染原站） */}
+      <PdfStudioEntry />
     </MotionConfig>
   );
 }

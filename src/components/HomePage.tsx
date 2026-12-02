@@ -136,6 +136,15 @@ export function HomePage({
     return () => window.clearInterval(timer);
   }, [heroPaused, spatialProjects.length]);
 
+  // 预加载下一张实景大图，避免在 Vercel CDN 弱网切换时出现灰屏闪烁
+  useEffect(() => {
+    const nextSlide = spatialProjects[(heroSlideIdx + 1) % spatialProjects.length];
+    if (!nextSlide?.heroImage) return;
+    const preload = new Image();
+    preload.referrerPolicy = 'no-referrer';
+    preload.src = nextSlide.heroImage;
+  }, [heroSlideIdx, spatialProjects]);
+
   const currentHeroProject = spatialProjects[heroSlideIdx] ?? spatialProjects[0];
 
   // 四个角色维度配置：严格逢逗号断行，彻底避免孤字折行
@@ -235,7 +244,7 @@ export function HomePage({
       <section className="relative min-h-[calc(100vh-56px)] flex flex-col justify-between border-b border-[rgba(17,19,21,0.14)] monograph-grid-light">
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
           {/* 左上象限：出版物眉标 + 顺序循环打字超大极细宋体主标题 */}
-          <div className="lg:col-span-7 flex flex-col justify-between p-6 sm:p-10 lg:p-12 lg:border-r border-[rgba(17,19,21,0.14)]">
+          <div className="lg:col-span-7 min-w-0 overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-12 lg:border-r border-[rgba(17,19,21,0.14)]">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[rgba(17,19,21,0.14)]">
               <span className="mono-label text-[#4A5056]">
                 ISSUE 2026 · SHANGHAI // SPATIAL &amp; DIGITAL PRACTICE
@@ -245,10 +254,10 @@ export function HomePage({
               </span>
             </div>
 
-            {/* 主标题：顺序循环播放「在场，且实用。」绝不产生孤字或版面抖动 */}
+            {/* 主标题：顺序循环播放「在场，且实用。」与英文副题上下对齐，全屏宽下绝不溢出裁切 */}
             <div className="py-12 sm:py-16 lg:py-20 space-y-6">
-              <div className="flex flex-col xl:flex-row xl:items-baseline gap-4 xl:gap-7">
-                <h1 className="font-serif-sc font-extralight text-[44px] sm:text-[64px] lg:text-[74px] xl:text-[82px] leading-[1.15] tracking-[0.04em] text-[#111315]">
+              <div className="flex flex-col gap-4">
+                <h1 className="font-serif-sc font-extralight text-[clamp(38px,5vw,80px)] leading-[1.15] tracking-[0.04em] text-[#111315]">
                   <EditorialTypewriter
                     lines={['在场，且实用。']}
                     charDelayMs={175}
@@ -256,7 +265,7 @@ export function HomePage({
                     loop={true}
                   />
                 </h1>
-                <div className="flex flex-col gap-1 shrink-0 pb-1">
+                <div className="flex flex-col gap-1">
                   <span className="font-editorial font-light text-lg sm:text-xl text-[#4A5056] tracking-[0.04em]">
                     Present, and Practical.
                   </span>
@@ -303,16 +312,17 @@ export function HomePage({
               className="relative flex-1 min-h-[340px] sm:min-h-[420px] border-b border-[rgba(17,19,21,0.14)] overflow-hidden bg-[#CBD2D8] group cursor-pointer"
               onClick={() => onOpenSpatialProject(currentHeroProject.id)}
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false}>
                 <motion.img
                   key={currentHeroProject.id}
                   src={currentHeroProject.heroImage}
                   alt={currentHeroProject.title}
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   initial={{ opacity: 0, scale: 1.03 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.7, ease: STUDIO_EASE }}
+                  transition={{ duration: 0.75, ease: STUDIO_EASE }}
                   className="absolute inset-0 w-full h-full object-cover object-center grayscale contrast-[1.08] brightness-[0.96] group-hover:grayscale-[35%] transition-all duration-700"
                 />
               </AnimatePresence>
@@ -434,7 +444,7 @@ export function HomePage({
         {/* 中央完整交互画布 */}
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
           {/* 左侧：眉标 + 逢逗号断行的顺序打字大标语 + 展墙说明小字 */}
-          <div className="lg:col-span-7 p-6 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-between lg:border-r border-[rgba(17,19,21,0.14)]">
+          <div className="lg:col-span-7 min-w-0 overflow-hidden p-6 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-between lg:border-r border-[rgba(17,19,21,0.14)]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDim.id}
@@ -680,7 +690,7 @@ export function HomePage({
         {/* 3. 底部收口：严格杜绝中文孤字/孤标点（宽屏单行饱满呈现，窄屏语义均分两行） */}
         <Reveal className="bg-[#EEF1F3] px-6 sm:px-10 lg:px-14 py-24 sm:py-32">
           <div className="max-w-[1360px] flex flex-col xl:flex-row xl:items-end justify-between gap-12">
-            <div className="space-y-6">
+            <div className="space-y-6 min-w-0">
               <div className="flex items-center gap-3">
                 <span className="w-2 h-2 bg-[#32F2EC] border border-[#111315]/30 inline-block" />
                 <span className="mono-label text-[#4A5056]">
@@ -689,7 +699,7 @@ export function HomePage({
               </div>
 
               {/* 桌面端一行完整写完，绝不掉孤字/孤标点；极窄屏语义均衡分为「一起造点 / 有意思的东西。」 */}
-              <h2 className="font-serif-sc font-extralight text-[36px] sm:text-[48px] lg:text-[58px] xl:text-[64px] leading-[1.2] tracking-[0.04em] text-[#111315]">
+              <h2 className="font-serif-sc font-extralight text-[34px] sm:text-[42px] lg:text-[52px] xl:text-[62px] leading-[1.2] tracking-[0.04em] text-[#111315]">
                 <span className="hidden sm:inline whitespace-nowrap">
                   一起造点有意思的东西。
                 </span>

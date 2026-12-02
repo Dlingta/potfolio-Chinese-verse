@@ -4,6 +4,7 @@ import { PageId } from './Navigation';
 import { EditorialTypewriter, Reveal } from './MotionPrimitives';
 import { CjkText } from './CjkText';
 import { assetUrl } from '../utils/assetUrl';
+import { CONTACT_CONFIG } from '../data/aiLabData';
 
 interface AboutPageProps {
   onNavigate: (page: PageId) => void;
@@ -155,14 +156,14 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         id="about-statement"
         className="scroll-mt-[100px] grid grid-cols-1 lg:grid-cols-12 border-b border-[rgba(17,19,21,0.14)] monograph-grid-light"
       >
-        <Reveal className="lg:col-span-7 p-6 sm:p-10 lg:p-14 xl:p-16 lg:border-r border-[rgba(17,19,21,0.14)] flex flex-col justify-between gap-10">
-          <div className="space-y-8">
+        <Reveal className="lg:col-span-7 min-w-0 overflow-hidden p-6 sm:p-10 lg:p-12 xl:p-16 lg:border-r border-[rgba(17,19,21,0.14)] flex flex-col justify-between gap-10">
+          <div className="space-y-8 min-w-0">
             <div className="mono-label text-[#4A5056]">
               SECTION 01 // STATEMENT
             </div>
 
-            {/* 严格按逗号两行断行 + 顺序打字动效，绝不产生孤字/孤标点 */}
-            <h1 className="font-serif-sc font-extralight text-[30px] sm:text-[42px] lg:text-[48px] xl:text-[54px] leading-[1.26] tracking-[0.04em] text-[#111315]">
+            {/* 严格按逗号两行断行 + 顺序打字动效，流体字号确保 1024px–1920px 全屏绝不溢出右栏 */}
+            <h1 className="font-serif-sc font-extralight text-[clamp(24px,3vw,48px)] leading-[1.28] tracking-[0.04em] text-[#111315]">
               <EditorialTypewriter
                 lines={['是天马行空的艺术家，', '也是务实的局中操盘手。']}
                 charDelayMs={115}
@@ -206,7 +207,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           <div className="relative aspect-[4/5] w-full max-w-[440px] overflow-hidden border border-[rgba(17,19,21,0.2)] bg-[#CBD2D8] group">
             <div className="w-full h-full scale-[1.18] origin-[49%_86%]">
               <img
-                src={assetUrl('/assets/aistudio/_____2026-11-09_121956_814_a698295c.jpg')}
+                src={assetUrl(CONTACT_CONFIG.portraitImage)}
                 alt="李晨澍肖像"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-[49%_50%] grayscale contrast-[1.06] group-hover:grayscale-[25%] transition-all duration-700"
@@ -263,7 +264,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <Reveal
               key={item.index}
               delay={idx * 0.05}
-              className="p-6 sm:p-10 lg:p-12 space-y-5 hover:bg-[#FFFFFF] transition-colors"
+              className="min-w-0 p-6 sm:p-10 lg:p-10 xl:p-12 space-y-5 hover:bg-[#FFFFFF] transition-colors"
             >
               <div className="flex items-center justify-between mono-label text-[10px] text-[#4A5056]">
                 <span className="px-1.5 py-0.5 bg-[#32F2EC] text-[#111315] font-medium">
@@ -272,7 +273,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 <span>{item.en}</span>
               </div>
               {/* 逢逗号两行排版，干净利落绝无孤字 */}
-              <h3 className="font-serif-sc font-light text-[22px] sm:text-[25px] text-[#111315] leading-[1.38]">
+              <h3 className="font-serif-sc font-light text-[20px] sm:text-[22px] xl:text-[25px] text-[#111315] leading-[1.38]">
                 {item.titleLines.map((line) => (
                   <span key={line} className="block whitespace-nowrap">
                     {line}
@@ -452,15 +453,14 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* 5. 底部自然引导至联系页（绝无孤字/孤标点） */}
       <Reveal className="bg-[#EEF1F3] px-6 sm:px-10 lg:px-14 py-16 sm:py-24">
         <div className="max-w-[1360px] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="space-y-3">
+          <div className="space-y-3 min-w-0">
             <div className="mono-label text-[10px] text-[#4A5056]">NEXT STEP // DIALOGUE</div>
-            <p className="font-serif-sc font-extralight text-[24px] sm:text-[32px] text-[#111315] leading-[1.35]">
-              <span className="hidden sm:inline whitespace-nowrap">
+            <p className="font-serif-sc font-extralight text-[22px] sm:text-[26px] xl:text-[30px] text-[#111315] leading-[1.38]">
+              <span className="hidden xl:inline whitespace-nowrap">
                 想聊聊具体的项目、团队角色或跨界实验？
               </span>
-              <span className="sm:hidden block">
-                <span className="block whitespace-nowrap">想聊聊具体的项目、</span>
-                <span className="block whitespace-nowrap">团队角色或跨界实验？</span>
+              <span className="xl:hidden block">
+                <CjkText text="想聊聊具体的项目、团队角色或跨界实验？" minTailChars={5} />
               </span>
             </p>
           </div>
