@@ -1910,27 +1910,15 @@ function ProjectExtendedGallerySheet({
           .filter((img) => !hiddenSet.has(img.url) && img.url !== heroSrc)
           .slice(0, 4);
 
-  const portraitCount = remaining.filter(
-    (img) =>
-      classifyAspect(aspectRatios[img.url] ?? getCachedAspect(img.url)) === 'portrait'
-  ).length;
-  const landscapeCount = remaining.length - portraitCount;
-
-  const orientationSummary = [
-    portraitCount > 0 ? `${portraitCount} 竖图` : null,
-    landscapeCount > 0 ? `${landscapeCount} 横图` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-
+  const currentSheetIdx = page.galleryPageIndex ?? 1;
   const sheetIndexStr =
     page.galleryPageTotal && page.galleryPageTotal > 1
-      ? `SHEET ${String((page.galleryPageIndex ?? 0) + 1).padStart(2, '0')} / ${String(
+      ? `SHEET ${String(currentSheetIdx).padStart(2, '0')} / ${String(
           page.galleryPageTotal
         ).padStart(2, '0')}`
       : 'ADDITIONAL ARCHIVE PLATES';
 
-  const plateOffset = 1 + (page.galleryPageIndex ?? 0) * 4;
+  const plateOffset = 1 + Math.max(0, currentSheetIdx - 1) * 4;
 
   return (
     <SheetChrome
@@ -1942,16 +1930,9 @@ function ProjectExtendedGallerySheet({
     >
       <div className="w-full h-full bg-[#E5E9EC] p-6 flex flex-col gap-3.5 overflow-hidden">
         <div className="shrink-0 flex items-baseline justify-between border-b border-[rgba(17,19,21,0.16)] pb-2">
-          <div className="flex items-baseline gap-2.5 min-w-0">
-            <h3 className="font-serif-sc font-light text-[18px] text-[#111315] truncate">
-              {title} · 现场细节记录
-            </h3>
-            {orientationSummary && (
-              <span className="font-mono text-[8.5px] text-[#4A5056] bg-[#FFFFFF] border border-[rgba(17,19,21,0.14)] px-1.5 py-0.5 shrink-0">
-                {orientationSummary}
-              </span>
-            )}
-          </div>
+          <h3 className="font-serif-sc font-light text-[18px] text-[#111315] truncate min-w-0">
+            {title} · 现场细节记录
+          </h3>
           <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[#4A5056] shrink-0 ml-3">
             {sheetIndexStr}
           </span>
