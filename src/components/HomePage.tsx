@@ -110,6 +110,7 @@ const CLIENT_LOGOS = [
 ];
 
 const HERO_SLIDE_MS = 4200;
+const DIM_AUTOPLAY_MS = 5200;
 
 export function HomePage({
   onNavigate,
@@ -125,8 +126,9 @@ export function HomePage({
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
 
-  // Screen 2 四个角色维度全屏交互画布
+  // Screen 2 四个角色维度全屏交互画布（支持点击切换 + 自动轮播，悬停暂停）
   const [activeDimIdx, setActiveDimIdx] = useState(0);
+  const [dimPaused, setDimPaused] = useState(false);
 
   useEffect(() => {
     if (heroPaused) return;
@@ -230,6 +232,25 @@ export function HomePage({
   }, [spatialProjects]);
 
   const activeDim = roleDimensions[activeDimIdx] ?? roleDimensions[0];
+
+  // Screen 2 自动轮播：未悬停时每 5.2s 切换下一个维度，手动点击后自动重新计时
+  useEffect(() => {
+    if (dimPaused) return;
+    const timer = window.setTimeout(() => {
+      setActiveDimIdx((prev) => (prev + 1) % roleDimensions.length);
+    }, DIM_AUTOPLAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [activeDimIdx, dimPaused, roleDimensions.length]);
+
+  // 预加载四个维度的代表配图，确保自动轮播与切换瞬间无白屏闪烁
+  useEffect(() => {
+    roleDimensions.forEach((dim) => {
+      if (!dim.imageUrl) return;
+      const img = new Image();
+      img.referrerPolicy = 'no-referrer';
+      img.src = dim.imageUrl;
+    });
+  }, [roleDimensions]);
 
   const scrollToDimensions = () => {
     const el = document.getElementById('index-dimensions');
@@ -430,6 +451,8 @@ export function HomePage({
           ================================================================= */}
       <section
         id="index-dimensions"
+        onMouseEnter={() => setDimPaused(true)}
+        onMouseLeave={() => setDimPaused(false)}
         className="min-h-[calc(100vh-56px)] flex flex-col justify-between bg-[#DCE2E6] border-b border-[rgba(17,19,21,0.14)]"
       >
         <div className="px-6 sm:px-10 lg:px-12 py-4 border-b border-[rgba(17,19,21,0.14)] flex items-center justify-between bg-[#E5E9EC]/70">
@@ -441,155 +464,179 @@ export function HomePage({
           </span>
         </div>
 
-        {/* 中央完整交互画布 */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
-          {/* 左侧：眉标 + 逢逗号断行的顺序打字大标语 + 展墙说明小字 */}
-          <div className="lg:col-span-7 min-w-0 overflow-hidden p-6 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-between lg:border-r border-[rgba(17,19,21,0.14)]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeDim.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.34, ease: STUDIO_EASE }}
-                className="my-auto py-8 sm:py-12 space-y-10"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-2.5 h-2.5 bg-[#32F2EC] border border-[#111315]/25 inline-block shrink-0" />
-                  <span className="mono-label text-[#111315]">
-                    {activeDim.kicker}
-                  </span>
-                </div>
-
-                {/* 严格遇逗号两行排版 + 顺序打字循环动画 */}
-                <h2 className="font-serif-sc font-extralight text-[34px] sm:text-[48px] lg:text-[56px] xl:text-[64px] leading-[1.24] tracking-[0.04em] text-[#111315]">
-                  <EditorialTypewriter
-                    key={activeDim.id}
-                    lines={activeDim.headlineLines}
-                    charDelayMs={140}
-                    holdMs={2800}
-                    loop={true}
-                  />
-                </h2>
-
-                <div className="pt-6 border-t border-[rgba(17,19,21,0.14)] max-w-[460px]">
-                  <p className="monograph-prose text-[#111315]/78">
-                    <CjkText text={activeDim.prose} />
-                  </p>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            <div className="pt-6 flex items-center justify-between mono-label text-[10px] text-[#4A5056]">
-              <span>CLICK TABS BELOW TO SWITCH DIMENSION</span>
-              <span>MODE // INTERACTIVE PLATE</span>
-            </div>
-          </div>
-
-          {/* 右侧：对应维度的氛围摄影切片 + 高斯模糊透底 + 纯白展签切片 */}
-          <div className="lg:col-span-5 relative min-h-[360px] lg:min-h-full p-6 sm:p-10 lg:p-12 flex flex-col justify-center bg-[#E5E9EC]/65">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`visual-${activeDim.id}`}
-                initial={{ opacity: 0, scale: 0.985 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.99 }}
-                transition={{ duration: 0.42, ease: STUDIO_EASE }}
-                className="relative w-full"
-              >
-                <div
-                  onClick={() =>
-                    activeDim.actionType === 'spatial'
-                      ? onOpenSpatialProject(activeDim.targetId)
-                      : onOpenAiArtifact(activeDim.targetId)
-                  }
-                  className="group relative aspect-[4/5] w-full max-h-[540px] overflow-hidden border border-[rgba(17,19,21,0.18)] bg-[#CBD2D8] cursor-pointer"
-                >
-                  <img
-                    src={activeDim.imageUrl}
-                    alt={activeDim.slipTitle}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-700"
-                  />
-
-                  <div
-                    aria-hidden="true"
-                    className="absolute top-0 right-0 bottom-0 w-[6px] bg-[#32F2EC]/85 mix-blend-multiply"
-                  />
-
-                  <div className="absolute top-4 left-4 px-3 py-1.5 bg-[#E5E9EC]/65 backdrop-blur-[12px] border border-[rgba(17,19,21,0.16)] mono-label text-[9.5px] text-[#111315]">
-                    {activeDim.slipCode}
-                  </div>
-
-                  <div className="absolute bottom-4 left-4 right-6 bg-[#FFFFFF] border border-[rgba(17,19,21,0.18)] p-4 flex flex-col gap-2">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="font-serif-sc font-light text-[15px] text-[#111315] truncate">
-                        {activeDim.slipTitle}
-                      </span>
-                      <span className="mono-label text-[9.5px] text-[#4A5056] shrink-0">
-                        {activeDim.index}
-                      </span>
-                    </div>
-                    <div className="pt-2 border-t border-[rgba(17,19,21,0.12)] flex items-center justify-between gap-3">
-                      <span className="font-sans-sc text-[11px] text-[#4A5056] truncate">
-                        {activeDim.slipMeta}
-                      </span>
-                      <span className="mono-label text-[9.5px] text-[#111315] group-hover:bg-[#32F2EC] px-1.5 py-0.5 transition-colors shrink-0">
-                        {activeDim.actionLabel}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* 底部横排 4 个 1px 细线对齐的切换标签 */}
-        <div
-          role="tablist"
-          aria-label="四个角色维度切换"
-          className="grid grid-cols-2 lg:grid-cols-4 border-t border-[rgba(17,19,21,0.14)] bg-[#E5E9EC]"
-        >
-          {roleDimensions.map((dim, idx) => {
-            const isSelected = idx === activeDimIdx;
-            return (
-              <button
-                key={dim.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setActiveDimIdx(idx)}
-                className={`relative text-left px-5 sm:px-7 py-5 sm:py-6 border-r border-b lg:border-b-0 border-[rgba(17,19,21,0.14)] last:border-r-0 transition-colors duration-200 cursor-pointer focus-visible:outline-none ${
-                  isSelected
-                    ? 'bg-[#32F2EC] text-[#111315]'
-                    : 'bg-[#E5E9EC] text-[#111315]/72 hover:bg-[#EEF1F3] hover:text-[#111315]'
-                }`}
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-serif-sc font-light text-[15px] sm:text-[16px] tracking-[0.04em] whitespace-nowrap">
-                    <span className="font-mono text-[11px] mr-2 opacity-75">
-                      {dim.index}
-                    </span>
-                    {dim.tabCn}
-                  </span>
-                  {isSelected && (
-                    <span
-                      aria-hidden="true"
-                      className="w-1.5 h-1.5 bg-[#111315] shrink-0"
-                    />
-                  )}
-                </div>
-                <div
-                  className={`mt-1.5 mono-label text-[10px] ${
-                    isSelected ? 'text-[#111315]/85' : 'text-[#4A5056]'
+        {/* 主体容器：移动端选项卡置顶（order-1）紧贴内容上方，桌面端选项卡沉底（lg:order-2） */}
+        <div className="flex-1 flex flex-col">
+          {/* 4 个 1px 细线对齐的切换标签（带自动轮播进度细线） */}
+          <div
+            role="tablist"
+            aria-label="四个角色维度切换"
+            className="order-1 lg:order-2 grid grid-cols-2 lg:grid-cols-4 border-b lg:border-b-0 lg:border-t border-[rgba(17,19,21,0.14)] bg-[#E5E9EC]"
+          >
+            {roleDimensions.map((dim, idx) => {
+              const isSelected = idx === activeDimIdx;
+              return (
+                <button
+                  key={dim.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveDimIdx(idx)}
+                  className={`relative text-left px-4 sm:px-7 py-4 sm:py-6 border-[rgba(17,19,21,0.14)] ${
+                    idx % 2 === 0 ? 'border-r' : 'lg:border-r'
+                  } ${idx < 2 ? 'border-b lg:border-b-0' : ''} last:border-r-0 transition-colors duration-200 cursor-pointer focus-visible:outline-none ${
+                    isSelected
+                      ? 'bg-[#32F2EC] text-[#111315]'
+                      : 'bg-[#E5E9EC] text-[#111315]/72 hover:bg-[#EEF1F3] hover:text-[#111315]'
                   }`}
                 >
-                  {dim.tabEn}
-                </div>
-              </button>
-            );
-          })}
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-serif-sc font-light text-[14px] sm:text-[16px] tracking-[0.04em] whitespace-nowrap">
+                      <span className="font-mono text-[10.5px] sm:text-[11px] mr-1.5 sm:mr-2 opacity-75">
+                        {dim.index}
+                      </span>
+                      {dim.tabCn}
+                    </span>
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="w-1.5 h-1.5 bg-[#111315] shrink-0"
+                      />
+                    )}
+                  </div>
+                  <div
+                    className={`mt-1 sm:mt-1.5 mono-label text-[9.5px] sm:text-[10px] ${
+                      isSelected ? 'text-[#111315]/85' : 'text-[#4A5056]'
+                    }`}
+                  >
+                    {dim.tabEn}
+                  </div>
+
+                  {/* 当前激活项底部的自动轮播进度细线（直观提示可交互且自动切换） */}
+                  {isSelected && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute bottom-0 inset-x-0 h-[2px] bg-[#111315]/15 overflow-hidden"
+                    >
+                      <motion.div
+                        key={`dim-bar-${activeDimIdx}-${dimPaused}`}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: dimPaused ? 0.35 : 1 }}
+                        transition={{
+                          duration: dimPaused ? 0.25 : DIM_AUTOPLAY_MS / 1000,
+                          ease: 'linear',
+                        }}
+                        className="h-full origin-left bg-[#111315]"
+                      />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 中央完整交互画布 */}
+          <div className="order-2 lg:order-1 flex-1 grid grid-cols-1 lg:grid-cols-12">
+            {/* 左侧：眉标 + 逢逗号断行的顺序打字大标语 + 展墙说明小字 */}
+            <div className="lg:col-span-7 min-w-0 overflow-hidden p-6 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-between lg:border-r border-[rgba(17,19,21,0.14)]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeDim.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.34, ease: STUDIO_EASE }}
+                  className="my-auto py-6 sm:py-12 space-y-8 sm:space-y-10"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="w-2.5 h-2.5 bg-[#32F2EC] border border-[#111315]/25 inline-block shrink-0" />
+                    <span className="mono-label text-[#111315]">
+                      {activeDim.kicker}
+                    </span>
+                  </div>
+
+                  {/* 严格遇逗号两行排版 + 顺序打字显现 */}
+                  <h2 className="font-serif-sc font-extralight text-[34px] sm:text-[48px] lg:text-[56px] xl:text-[64px] leading-[1.24] tracking-[0.04em] text-[#111315]">
+                    <EditorialTypewriter
+                      key={activeDim.id}
+                      lines={activeDim.headlineLines}
+                      charDelayMs={115}
+                      holdMs={3600}
+                      loop={false}
+                    />
+                  </h2>
+
+                  <div className="pt-6 border-t border-[rgba(17,19,21,0.14)] max-w-[460px]">
+                    <p className="monograph-prose text-[#111315]/78">
+                      <CjkText text={activeDim.prose} />
+                    </p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+
+              <div className="pt-6 flex items-center justify-between mono-label text-[10px] text-[#4A5056]">
+                <span>AUTO-CYCLING · CLICK ANY TAB TO SWITCH</span>
+                <span>MODE // INTERACTIVE PLATE</span>
+              </div>
+            </div>
+
+            {/* 右侧：对应维度的氛围摄影切片 + 高斯模糊透底 + 纯白展签切片 */}
+            <div className="lg:col-span-5 relative min-h-[360px] lg:min-h-full p-6 sm:p-10 lg:p-12 flex flex-col justify-center bg-[#E5E9EC]/65">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`visual-${activeDim.id}`}
+                  initial={{ opacity: 0, scale: 0.985 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.99 }}
+                  transition={{ duration: 0.42, ease: STUDIO_EASE }}
+                  className="relative w-full"
+                >
+                  <div
+                    onClick={() =>
+                      activeDim.actionType === 'spatial'
+                        ? onOpenSpatialProject(activeDim.targetId)
+                        : onOpenAiArtifact(activeDim.targetId)
+                    }
+                    className="group relative aspect-[4/5] w-full max-h-[540px] overflow-hidden border border-[rgba(17,19,21,0.18)] bg-[#CBD2D8] cursor-pointer"
+                  >
+                    <img
+                      src={activeDim.imageUrl}
+                      alt={activeDim.slipTitle}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-700"
+                    />
+
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-0 right-0 bottom-0 w-[6px] bg-[#32F2EC]/85 mix-blend-multiply"
+                    />
+
+                    <div className="absolute top-4 left-4 px-3 py-1.5 bg-[#E5E9EC]/65 backdrop-blur-[12px] border border-[rgba(17,19,21,0.16)] mono-label text-[9.5px] text-[#111315]">
+                      {activeDim.slipCode}
+                    </div>
+
+                    <div className="absolute bottom-4 left-4 right-6 bg-[#FFFFFF] border border-[rgba(17,19,21,0.18)] p-4 flex flex-col gap-2">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="font-serif-sc font-light text-[15px] text-[#111315] truncate">
+                          {activeDim.slipTitle}
+                        </span>
+                        <span className="mono-label text-[9.5px] text-[#4A5056] shrink-0">
+                          {activeDim.index}
+                        </span>
+                      </div>
+                      <div className="pt-2 border-t border-[rgba(17,19,21,0.12)] flex items-center justify-between gap-3">
+                        <span className="font-sans-sc text-[11px] text-[#4A5056] truncate">
+                          {activeDim.slipMeta}
+                        </span>
+                        <span className="mono-label text-[9.5px] text-[#111315] group-hover:bg-[#32F2EC] px-1.5 py-0.5 transition-colors shrink-0">
+                          {activeDim.actionLabel}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </section>
 
